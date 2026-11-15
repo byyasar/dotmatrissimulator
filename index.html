@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>8x8 Dot Matrix & Animasyon Simülatörü</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>8x8 Dot Matrix & Animasyon Simülatörü</h1>
+      <p class="subtitle">Çok Kareli Animasyon Editörü, 45°/90°/135°/225°/0° Görünüm ve C Kodu Çevirici</p>
+    </header>
+
+    <main class="workspace">
+      <!-- Sol Panel: Matris & Kontroller -->
+      <section class="matrix-card">
+        <div class="toolbar">
+          <div class="tool-group">
+            <label for="ledColor">LED Rengi:</label>
+            <select id="ledColor">
+              <option value="red" selected>Kırmızı</option>
+              <option value="green">Yeşil</option>
+              <option value="blue">Mavi</option>
+              <option value="amber">Sarı / Amber</option>
+              <option value="white">Beyaz</option>
+            </select>
+          </div>
+          <div class="tool-group">
+            <label for="displayCount">Display Sayısı:</label>
+            <select id="displayCount">
+              <option value="2" selected>2 Display</option>
+              <option value="1">1 Display</option>
+            </select>
+          </div>
+          <div class="tool-group">
+            <label for="jointMode">Dizilim:</label>
+            <select id="jointMode">
+              <option value="diag" selected>Sol Üst -> Sağ Alt Uç (Çapraz)</option>
+              <option value="corner">Dikey Köşe Uç Uca</option>
+              <option value="edge">Kenar Kenara (Düz Blok)</option>
+            </select>
+          </div>
+          <div class="tool-group">
+            <label for="rotationAngle">Açı:</label>
+            <select id="rotationAngle">
+              <option value="45">45° (Baklava)</option>
+              <option value="225" selected>225° (Baklava)</option>
+              <option value="90">90°</option>
+              <option value="135">135°</option>
+              <option value="0">0° (Düz)</option>
+            </select>
+          </div>
+          <div class="tool-group">
+            <label for="dimLedTone" title="Sönük LED parlaklık/ton ayarı">Sönük Ton: <span id="dimToneVal">47%</span></label>
+            <input type="range" id="dimLedTone" min="5" max="85" value="47" step="1">
+          </div>
+        </div>
+
+        <div class="stage">
+          <div id="matrixContainer" class="matrix-container rot-225 joint-diag">
+            <div id="displayAWrapper" class="display-unit display-a">
+              <div class="display-tag">Display 1 (MATRIX_A)</div>
+              <div id="matrix0" class="matrix-grid"></div>
+            </div>
+            <div id="displayBWrapper" class="display-unit display-b">
+              <div class="display-tag">Display 2 (MATRIX_B)</div>
+              <div id="matrix1" class="matrix-grid"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-buttons">
+          <button id="btnClear" class="btn btn-secondary" title="Bu kareyi temizle">Temizle</button>
+          <button id="btnInvert" class="btn btn-secondary" title="Bu kareyi tersle">Tersle</button>
+          <button id="btnFill" class="btn btn-secondary" title="Bu kareyi doldur">Doldur</button>
+          <button id="btnExportPng" class="btn btn-secondary" title="Sadece display'leri saydam PNG olarak kaydet">📷 PNG Kaydet</button>
+          <div class="shift-group">
+            <button id="shiftUp" class="btn btn-icon" title="Yukarı kaydır">▲</button>
+            <button id="shiftDown" class="btn btn-icon" title="Aşağı kaydır">▼</button>
+            <button id="shiftLeft" class="btn btn-icon" title="Sola kaydır">◀</button>
+            <button id="shiftRight" class="btn btn-icon" title="Sağa kaydır">▶</button>
+          </div>
+        </div>
+
+        <!-- Animasyon Zaman Çizgisi & Oynatma -->
+        <div class="animation-panel">
+          <div class="anim-playback-bar">
+            <button id="btnPlayPause" class="btn btn-play">▶ Oynat</button>
+            <div class="anim-param">
+              <label for="frameDelay">Gecikme (ms):</label>
+              <input type="number" id="frameDelay" value="80" min="20" max="2000" step="10">
+            </div>
+            <label class="anim-loop">
+              <input type="checkbox" id="chkLoop" checked> Döngü
+            </label>
+            <span id="frameIndicator" class="frame-indicator">Kare: 1 / 1</span>
+          </div>
+
+          <div class="timeline-controls">
+            <div class="timeline-buttons">
+              <button id="btnAddFrame" class="btn btn-sm btn-secondary" title="Yeni kare ekle">+ Kare</button>
+              <button id="btnCloneFrame" class="btn btn-sm btn-secondary" title="Kareyi kopyala">📋 Klonla</button>
+              <button id="btnDeleteFrame" class="btn btn-sm btn-danger" title="Kareyi sil">🗑 Sil</button>
+              <button id="btnPrevFrame" class="btn btn-sm btn-icon" title="Önceki kare">◀</button>
+              <button id="btnNextFrame" class="btn btn-sm btn-icon" title="Sonraki kare">▶</button>
+            </div>
+            <div id="framesList" class="frames-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sağ Panel: Kod Üretici & Yükleyici -->
+      <section class="code-card">
+        <div class="code-header">
+          <h2>C / Arduino Kodu</h2>
+          <div class="var-config">
+            <label for="varName">Dizi:</label>
+            <input type="text" id="varName" value="animSteps" spellcheck="false" style="width: 100px;">
+            <label for="targetMatrix">Matris:</label>
+            <input type="text" id="targetMatrix" value="MATRIX_B" spellcheck="false" style="width: 90px;">
+          </div>
+        </div>
+
+        <div class="code-box-wrapper">
+          <textarea id="codeOutput" rows="14" spellcheck="false" placeholder="C animSteps kodu burada üretilir veya buraya yapıştırılır..."></textarea>
+        </div>
+
+        <div class="code-actions">
+          <button id="btnCopy" class="btn btn-primary">Kodu Kopyala</button>
+          <button id="btnImport" class="btn btn-accent">Kodu Matrise Yükle</button>
+        </div>
+
+        <div id="statusMsg" class="status-msg"></div>
+
+        <div class="quick-examples">
+          <span>Örnekler:</span>
+          <button class="btn-chip" data-example="firework">Havai Fişek (225°)</button>
+          <button class="btn-chip" data-example="userAnim">4 Kare Anim (Kullanıcı)</button>
+          <button class="btn-chip" data-example="heartbeat">Kalp Çarpması (Anim)</button>
+          <button class="btn-chip" data-example="wifi">WiFi Sinyali</button>
+          <button class="btn-chip" data-example="smile">Gülen Yüz</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
